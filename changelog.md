@@ -1,4 +1,7 @@
 # Music on Hold
+## v1.0.2
+- Fix crash when restarting a level after the song finishes
+
 ## v1.0.1
 - Fix incorrect minimum for the gain setting
 

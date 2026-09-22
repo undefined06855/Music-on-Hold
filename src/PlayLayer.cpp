@@ -50,6 +50,8 @@ void HookedPlayLayer::resume() {
     auto engine = FMODAudioEngine::get();
 
     for (auto& [ id, music ] : engine->m_fmodMusic) {
+        if (!fields->m_musicInfo.contains(id)) continue;
+
         auto channel = engine->channelForChannelID(music.m_channelID);
         fields->m_musicInfo.at(id).load(channel);
 
