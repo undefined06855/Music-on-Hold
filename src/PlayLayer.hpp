@@ -7,6 +7,7 @@ struct MusicInfo {
 
     unsigned int offset;
     int loopCount;
+    int dspCount;
 };
 
 class $modify(HookedPlayLayer, PlayLayer) {

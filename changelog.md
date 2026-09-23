@@ -1,4 +1,7 @@
 # Music on Hold
+## v1.0.3
+- Force remove all remaining DSPs if they exist
+
 ## v1.0.2
 - Fix crash when restarting a level after the song finishes
 

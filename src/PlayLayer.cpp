@@ -4,6 +4,7 @@ MusicInfo MusicInfo::save(FMOD::Channel* channel) {
     MusicInfo ret;
     channel->getPosition(&ret.offset, FMOD_TIMEUNIT_MS);
     channel->getLoopCount(&ret.loopCount);
+    channel->getNumDSPs(&ret.dspCount);
     return ret;
 }
 
@@ -53,7 +54,8 @@ void HookedPlayLayer::resume() {
         if (!fields->m_musicInfo.contains(id)) continue;
 
         auto channel = engine->channelForChannelID(music.m_channelID);
-        fields->m_musicInfo.at(id).load(channel);
+        auto info = fields->m_musicInfo.at(id);
+        info.load(channel);
 
         FMOD::DSP* dsp;
         channel->getDSP(FMOD_CHANNELCONTROL_DSP_HEAD, &dsp);
@@ -63,6 +65,23 @@ void HookedPlayLayer::resume() {
         channel->getDSP(FMOD_CHANNELCONTROL_DSP_HEAD, &dsp);
         channel->removeDSP(dsp);
         dsp->release();
+
+        int numDSPs;
+        channel->getNumDSPs(&numDSPs);
+        if (info.dspCount != numDSPs) {
+            geode::log::warn("Failed to remove all DSPs from channel {}! Force removing the remaining {} DSPs", id, numDSPs - info.dspCount);
+            for (int i = 0; i < numDSPs - info.dspCount; i++) {
+                FMOD::DSP* dsp;
+                channel->getDSP(FMOD_CHANNELCONTROL_DSP_HEAD, &dsp);
+
+                char name[32];
+                dsp->getInfo(name, nullptr, nullptr, nullptr, nullptr);
+                geode::log::warn("Removing DSP {}!", name);
+
+                channel->removeDSP(dsp);
+                dsp->release();
+            }
+        }
     }
 
     fields->m_musicInfo.clear();
