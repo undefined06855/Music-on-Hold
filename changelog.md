@@ -1,4 +1,7 @@
 # Music on Hold
+## v1.0.4
+- Fix crash when calculating correct number of remaining DSPs to remove
+
 ## v1.0.3
 - Force remove all remaining DSPs if they exist
 

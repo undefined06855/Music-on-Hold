@@ -26,6 +26,8 @@ void HookedPlayLayer::pauseGame(bool unfocused) {
 
     for (auto& [ id, music ] : engine->m_fmodMusic) {
         auto channel = engine->channelForChannelID(music.m_channelID);
+        if (!channel) continue;
+
         fields->m_musicInfo[id] = MusicInfo::save(channel);
 
         channel->setLoopCount(-1);
@@ -54,6 +56,8 @@ void HookedPlayLayer::resume() {
         if (!fields->m_musicInfo.contains(id)) continue;
 
         auto channel = engine->channelForChannelID(music.m_channelID);
+        if (!channel) continue;
+
         auto info = fields->m_musicInfo.at(id);
         info.load(channel);
 
@@ -67,8 +71,8 @@ void HookedPlayLayer::resume() {
         dsp->release();
 
         int numDSPs;
-        channel->getNumDSPs(&numDSPs);
-        if (info.dspCount != numDSPs) {
+        auto res = channel->getNumDSPs(&numDSPs);
+        if (info.dspCount != numDSPs && res == FMOD_OK) {
             geode::log::warn("Failed to remove all DSPs from channel {}! Force removing the remaining {} DSPs", id, numDSPs - info.dspCount);
             for (int i = 0; i < numDSPs - info.dspCount; i++) {
                 FMOD::DSP* dsp;
