@@ -1,4 +1,7 @@
 # Music on Hold
+## v1.1.0
+- Added Geode v6 and GD 2.2091 support!
+
 ## v1.0.4
 - Fix crash when calculating correct number of remaining DSPs to remove
 
